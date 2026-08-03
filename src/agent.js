@@ -1,5 +1,4 @@
 //  export class AgentBuilder{
-
 //  }
 
 export class Agent {
@@ -11,15 +10,40 @@ export class Agent {
   }
 
   async run(input) {
-    const tool = this.tools[0];
+    if (input.toLowerCase().includes("calculate")) {
+      const calculator = this.tools.find(
+        (tool) => tool.name === "Anas Calculator",
+      );
 
-    const result = tool.execute({
-      a: 10,
-      b: 20,
-    });
+      if (calculator) {
+        const numbers = input.match(/\d+/g);
+        const toolInput = {
+          a: Number(numbers[0]),
+          b: Number(numbers[1]),
+          operation: "add",
+        };
 
-    console.log("Tool result:", result);
-    // const response = await this.model.generate(input);
-    //  console.log(response);
+       const validation = calculator.schema.safeParse(toolInput);
+
+       if (!validation.success) {
+       console.log("❌ Validation failed");
+
+    validation.error.issues.forEach((issue) => {
+    console.log(`Field: ${issue.path.join(".")}`);
+    console.log(`Message: ${issue.message}`);
+        });
+         return;
+      }
+        const result = calculator.execute(validation.data);
+
+        console.log("Tool used:", calculator.name);
+        console.log("Result:", result);
+
+        return result;
+      }
+    }
+    const response = await this.model.generate(input);
+
+    console.log(response);
   }
 }

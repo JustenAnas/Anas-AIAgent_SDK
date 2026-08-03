@@ -7,14 +7,20 @@ const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+export class OpenAIProvider {
+  async generate(input, tools = []) {
 
-export class OpenAIProvider{
-    async generate(input,tools=[]){
-         const response = await client.responses.create({
-            model: "gpt-4.1",
-            input:input,
-
-         })
-         return response.output_text;
-    }
+    const response = await client.chat.completions.create({
+      model: "gpt-4.1",
+      messages: [
+      {
+        role: "user",
+        content: input
+      }
+    ],
+     tools,
+    });
+     
+     return response.choices[0].message;
+  }
 }
