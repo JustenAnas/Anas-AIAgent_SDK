@@ -10,40 +10,27 @@ export class Agent {
   }
 
   async run(input) {
-    if (input.toLowerCase().includes("calculate")) {
-      const calculator = this.tools.find(
-        (tool) => tool.name === "Anas Calculator",
-      );
+    const response = await this.model.generate(
+      input,
+      this.tools.map((tool) => tool.toOpenAITool()),
+    );
 
-      if (calculator) {
-        const numbers = input.match(/\d+/g);
-        const toolInput = {
-          a: Number(numbers[0]),
-          b: Number(numbers[1]),
-          operation: "add",
-        };
+   if (!response.tool_calls) {
+  console.log(response.content);
+  return;
+}
 
-       const validation = calculator.schema.safeParse(toolInput);
+const toolCall = response.tool_calls[0];
 
-       if (!validation.success) {
-       console.log("❌ Validation failed");
+    const tool = this.tools.find(
+      (tool) => tool.name === toolCall.function.name,
+    );
 
-    validation.error.issues.forEach((issue) => {
-    console.log(`Field: ${issue.path.join(".")}`);
-    console.log(`Message: ${issue.message}`);
-        });
-         return;
-      }
-        const result = calculator.execute(validation.data);
+    const args = JSON.parse(toolCall.function.arguments);
 
-        console.log("Tool used:", calculator.name);
-        console.log("Result:", result);
+    const result = tool.execute(args);
 
-        return result;
-      }
-    }
-    const response = await this.model.generate(input);
-
-    console.log(response);
+    console.log("Tool used:", tool.name);
+    console.log("Result:", result);
   }
 }

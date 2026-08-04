@@ -6,7 +6,7 @@ import { z } from "zod";
 const model = new OpenAIProvider();
 
 const toolCalculator = new Tool({
-  name: "Anas Calculator",
+  name: "Anas_Calculator",
 
   description:
     "This is a calculator tool for performing basic mathematical operations.",
@@ -38,11 +38,13 @@ const toolCalculator = new Tool({
 });
 
 const agent = new Agent({
-  name: "ANAS AGENT",
+  name: "ANAS_AGENT",
   instruction: "You are a helpful assistant,for AI and coding related tasks.",
   model,
   tools: [toolCalculator],
 });
 
-console.log(agent.tools);
-await agent.run("calculate 10 and 20 ");
+// console.log(agent.tools);
+await agent.run("What is 10 plus 20?");
+await agent.run("Hello");
+// console.log(toolCalculator.toOpenAITool());
