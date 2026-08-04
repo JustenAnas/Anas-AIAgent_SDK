@@ -39,12 +39,12 @@ for (const toolCall of response.tool_calls) {
 
     const args = JSON.parse(toolCall.function.arguments);
 
-    const result = tool.execute(args);
+    const result = await tool.execute(args);
 
     this.messages.push({
   role: "tool",
   tool_call_id: toolCall.id,
-  content: String(result),
+  content: JSON.stringify(result),
   });
 
   console.log("Tool used:", tool.name);
