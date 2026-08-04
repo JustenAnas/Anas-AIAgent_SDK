@@ -10,15 +10,25 @@ export class Agent {
   }
 
   async run(input) {
-    const response = await this.model.generate(
-      input,
-      this.tools.map((tool) => tool.toOpenAITool()),
-    );
+  const messages = [
+  {
+    role: "user",
+    content: input,
+  },
+];
+
+const response = await this.model.generate(
+  messages,
+  this.tools.map((tool) => tool.toOpenAITool()),
+);
 
    if (!response.tool_calls) {
   console.log(response.content);
   return;
 }
+
+messages.push(response);
+
 
 const toolCall = response.tool_calls[0];
 
@@ -29,6 +39,16 @@ const toolCall = response.tool_calls[0];
     const args = JSON.parse(toolCall.function.arguments);
 
     const result = tool.execute(args);
+
+    messages.push({
+  role: "tool",
+  tool_call_id: toolCall.id,
+  content: String(result),
+  });
+
+  const finalResponse = await this.model.generate(messages);
+
+console.log(finalResponse.content);
 
     console.log("Tool used:", tool.name);
     console.log("Result:", result);

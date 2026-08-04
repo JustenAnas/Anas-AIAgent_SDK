@@ -46,5 +46,5 @@ const agent = new Agent({
 
 // console.log(agent.tools);
 await agent.run("What is 10 plus 20?");
-await agent.run("Hello");
+// await agent.run("Hello");
 // console.log(toolCalculator.toOpenAITool());
