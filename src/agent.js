@@ -1,5 +1,3 @@
-//  export class AgentBuilder{
-//  }
 
 export class Agent {
   constructor(option) {
@@ -7,18 +5,22 @@ export class Agent {
     this.instruction = option.instruction;
     this.model = option.model;
     this.tools = option.tools || [];
+    this.messages = [
+  {
+    role: "system",
+    content: this.instruction,
+  },
+];
   }
 
   async run(input) {
-  const messages = [
-  {
-    role: "user",
-    content: input,
-  },
-];
+  this.messages.push({
+  role: "user",
+  content: input,
+});
 
 const response = await this.model.generate(
-  messages,
+  this.messages,
   this.tools.map((tool) => tool.toOpenAITool()),
 );
 
@@ -27,8 +29,7 @@ const response = await this.model.generate(
   return;
 }
 
-messages.push(response);
-
+this.messages.push(response);
 
 for (const toolCall of response.tool_calls) {
 
@@ -40,7 +41,7 @@ for (const toolCall of response.tool_calls) {
 
     const result = tool.execute(args);
 
-    messages.push({
+    this.messages.push({
   role: "tool",
   tool_call_id: toolCall.id,
   content: String(result),
@@ -50,7 +51,9 @@ for (const toolCall of response.tool_calls) {
   console.log("Result:", result);
     
   }
-   const finalResponse = await this.model.generate(messages);
+   const finalResponse = await this.model.generate(this.messages);
+
+  //  this.messages.push(finalResponse);
 
    console.log(finalResponse.content);
 

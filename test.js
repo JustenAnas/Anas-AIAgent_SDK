@@ -2,6 +2,7 @@ import { OpenAIProvider } from "./src/providers/openAIProvider.js";
 import { Agent } from "./src/agent.js";
 import { Tool } from "./src/tools/tool.js";
 import { z } from "zod";
+import { AgentBuilder } from "./src/agentBuilder.js";
 
 const model = new OpenAIProvider();
 
@@ -37,14 +38,21 @@ const toolCalculator = new Tool({
   },
 });
 
-const agent = new Agent({
-  name: "ANAS_AGENT",
-  instruction: "You are a helpful assistant,for AI and coding related tasks.",
-  model,
-  tools: [toolCalculator],
-});
+const builder = new AgentBuilder();
 
-// console.log(agent.tools);
-await agent.run("What is 10 plus 20?");
-// await agent.run("Hello");
-// console.log(toolCalculator.toOpenAITool());
+builder
+  .setName("ANAS_AGENT")
+  .setInstruction("You are a helpful AI assistant.who are sweet and optimistic in nature.")
+  .setModel("gpt-4.1")
+  .setTool(toolCalculator);
+
+console.log(builder);
+
+const agent = new AgentBuilder()
+  .setName("ANAS_AGENT")
+  .setInstruction("You are a helpful assistant.who are sweet and optimistic in nature.")
+  .setModel(model)
+  .setTool(toolCalculator)
+  .build();
+ 
+await agent.run("What is 60 plus 7?");
