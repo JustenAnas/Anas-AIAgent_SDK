@@ -30,7 +30,7 @@ const response = await this.model.generate(
 messages.push(response);
 
 
-const toolCall = response.tool_calls[0];
+for (const toolCall of response.tool_calls) {
 
     const tool = this.tools.find(
       (tool) => tool.name === toolCall.function.name,
@@ -46,11 +46,13 @@ const toolCall = response.tool_calls[0];
   content: String(result),
   });
 
-  const finalResponse = await this.model.generate(messages);
-
-console.log(finalResponse.content);
-
-    console.log("Tool used:", tool.name);
-    console.log("Result:", result);
+  console.log("Tool used:", tool.name);
+  console.log("Result:", result);
+    
   }
+   const finalResponse = await this.model.generate(messages);
+
+   console.log(finalResponse.content);
+
+}
 }
