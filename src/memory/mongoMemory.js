@@ -1,167 +1,124 @@
 import { Session } from "./sessionModel.js";
 
-
 export class MongoMemory {
 
-
   constructor() {
-
     this.db = Session;
-
   }
-
 
 
   async createSession(sessionId, instruction) {
 
-
     return await this.db.create({
-
       sessionId,
 
-      messages:[
+      messages: [
         {
-          role:"system",
-          content:instruction
-        }
-      ]
-
+          role: "system",
+          content: instruction,
+        },
+      ],
     });
 
   }
 
 
 
-
-  async addMessage(sessionId,message){
-
+  async addMessage(sessionId, message) {
 
     const cleanMessage = {
-      role: message.role
+      role: message.role,
     };
 
 
-
-    // keep content only if it exists
-    if(
+    // Save content only if it is valid
+    if (
       message.content !== undefined &&
-      message.content !== null
-    ){
-
+      message.content !== null &&
+      message.content !== ""
+    ) {
       cleanMessage.content = message.content;
-
     }
 
 
-
-    // keep valid tool calls only
-    if(
+    // Save tool calls only if they exist
+    if (
       Array.isArray(message.tool_calls) &&
       message.tool_calls.length > 0
-    ){
-
-      cleanMessage.tool_calls =
-        message.tool_calls;
-
+    ) {
+      cleanMessage.tool_calls = message.tool_calls;
     }
 
 
-
-    // tool response id
-    if(message.tool_call_id){
-
-      cleanMessage.tool_call_id =
-        message.tool_call_id;
-
+    // Save tool call id for tool messages
+    if (message.tool_call_id) {
+      cleanMessage.tool_call_id = message.tool_call_id;
     }
 
 
 
     await this.db.findOneAndUpdate(
-
       {
-        sessionId
+        sessionId,
       },
-
       {
-        $push:{
-          messages:cleanMessage
-        }
+        $push: {
+          messages: cleanMessage,
+        },
       }
-
     );
 
   }
 
 
 
-
-  async getMessages(sessionId){
-
+  async getMessages(sessionId) {
 
     const session = await this.db
       .findOne({
-        sessionId
+        sessionId,
       })
       .lean();
 
 
-
-    if(!session){
+    if (!session) {
       return [];
     }
 
 
+    return session.messages.map(message => {
 
-    return session.messages.map(message=>{
-
-
-      const clean = {
-
-        role:message.role
-
+      const cleanMessage = {
+        role: message.role,
       };
 
 
-
-      if(
+      if (
         message.content !== undefined &&
-        message.content !== null
-      ){
-
-        clean.content = message.content;
-
+        message.content !== null &&
+        message.content !== ""
+      ) {
+        cleanMessage.content = message.content;
       }
 
 
-
-      if(
+      if (
         Array.isArray(message.tool_calls) &&
         message.tool_calls.length > 0
-      ){
-
-        clean.tool_calls =
-          message.tool_calls;
-
+      ) {
+        cleanMessage.tool_calls = message.tool_calls;
       }
 
 
-
-      if(message.tool_call_id){
-
-        clean.tool_call_id =
-          message.tool_call_id;
-
+      if (message.tool_call_id) {
+        cleanMessage.tool_call_id = message.tool_call_id;
       }
 
 
-
-      return clean;
+      return cleanMessage;
 
     });
 
-
   }
-
 
 }

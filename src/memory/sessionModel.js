@@ -1,33 +1,43 @@
 import mongoose from "mongoose";
 
-const sessionSchema = new mongoose.Schema({
 
-  sessionId:{
-    type:String,
-    required:true,
-    unique:true,
+const messageSchema = new mongoose.Schema({
+
+  role: {
+    type: String,
+    required: true,
   },
 
-  messages:[
-    {
-      role:{
-        type:String,
-        required:true,
-      },
 
-      content:{
-        type:String,
-        default:"",
-      },
+  content: {
+    type: String,
+  },
 
-      tool_call_id:{
-        type:String,
-      },
 
-      tool_calls:{
-        type:Array,
-      }
-    }
+  tool_calls: {
+    type: Array,
+    default: undefined,
+  },
+
+
+  tool_call_id: {
+    type: String,
+  }
+
+});
+
+
+const sessionSchema = new mongoose.Schema({
+
+  sessionId: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+
+
+  messages: [
+    messageSchema
   ]
 
 });
