@@ -34,20 +34,10 @@ const agent = new AgentBuilder()
   .build();
 
 
-  const answer1 = await agent.run(
-  "What is the weather in Kerala?",
-  "anas-session-1"
-);
+  for await (const token of agent.stream(
+  "Explain AI agents",
+  "stream-test"
+)){
+}
 
-const answer2 = await agent.run(
-  "What is the weather in Kanpur?",
-  "anas-session-1"
-);
-
-console.log(answer1);
-
-
-console.log(answer2);
-
-// await agent.run("What is 60 plus 7?");
-// await agent.run("What is the weather in Kanpur?");
+ 

@@ -23,4 +23,8 @@ export class Agent {
 
   }
 
+  stream(input, sessionId) {
+  return  this.runner.stream(input, sessionId);
+}
+
 }
