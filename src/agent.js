@@ -1,27 +1,32 @@
-import { SessionMemory } from "./memory/sessionMemory.js";
+import { MongoMemory } from "./memory/mongoMemory.js";
 
 export class Agent {
+
   constructor(option) {
     this.name = option.name;
     this.instruction = option.instruction;
     this.model = option.model;
     this.tools = option.tools || [];
-    this.memory = new SessionMemory();
+    this.memory = new MongoMemory();
   }
+
 
   async run(input, sessionId) {
 
-    // Create session if it does not exist
-    if (!this.memory.getMessages(sessionId)) {
-      this.memory.createSession(
+    let messages = await this.memory.getMessages(sessionId);
+
+
+    if (messages.length === 0) {
+
+      await this.memory.createSession(
         sessionId,
         this.instruction
       );
+
     }
 
 
-    // Store user message
-    this.memory.addMessage(
+    await this.memory.addMessage(
       sessionId,
       {
         role: "user",
@@ -30,42 +35,48 @@ export class Agent {
     );
 
 
-    // Ask model
+    messages = await this.memory.getMessages(sessionId);
+
+
     const response = await this.model.generate(
-      this.memory.getMessages(sessionId),
-      this.tools.map((tool) => tool.toOpenAITool()),
+      messages,
+      this.tools.map(tool => tool.toOpenAITool())
     );
 
 
-    // No tools needed
-    if (!response.tool_calls) {
+    // No tool call
+    if (
+      !response.tool_calls ||
+      response.tool_calls.length === 0
+    ) {
 
-      this.memory.addMessage(
+      await this.memory.addMessage(
         sessionId,
         response
       );
 
       return response.content;
+
     }
 
 
-    // Store assistant tool request
-    this.memory.addMessage(
+    // Save assistant tool request
+    await this.memory.addMessage(
       sessionId,
       response
     );
 
 
-    // Execute tools
     for (const toolCall of response.tool_calls) {
 
+
       const tool = this.tools.find(
-        (tool) => tool.name === toolCall.function.name,
+        tool =>
+          tool.name === toolCall.function.name
       );
 
 
       if (!tool) {
-        console.log("Tool not found.");
         continue;
       }
 
@@ -79,68 +90,88 @@ export class Agent {
 
 
       if (!parsed.success) {
-        console.log("Invalid arguments");
+
+
+        await this.memory.addMessage(
+          sessionId,
+          {
+            role:"tool",
+            tool_call_id:toolCall.id,
+            content:JSON.stringify({
+              success:false,
+              error:"Invalid arguments"
+            })
+          }
+        );
+
+
         continue;
       }
 
 
+
       try {
+
 
         const result = await tool.execute(
           parsed.data
         );
 
 
-        this.memory.addMessage(
+        await this.memory.addMessage(
           sessionId,
           {
-            role: "tool",
-            tool_call_id: toolCall.id,
-            content: JSON.stringify(result),
-          }
-        );
-
-
-        console.log("Tool used:", tool.name);
-        console.log("Result:", result);
-
-
-      } catch (error) {
-
-
-        this.memory.addMessage(
-          sessionId,
-          {
-            role: "tool",
-            tool_call_id: toolCall.id,
-            content: JSON.stringify({
-              success: false,
-              error: error.message,
-            }),
+            role:"tool",
+            tool_call_id:toolCall.id,
+            content:JSON.stringify(result)
           }
         );
 
 
         console.log(
-          "Tool execution failed:",
-          error.message
+          "Tool used:",
+          tool.name
         );
+
+
+      } catch(error) {
+
+
+        await this.memory.addMessage(
+          sessionId,
+          {
+            role:"tool",
+            tool_call_id:toolCall.id,
+            content:JSON.stringify({
+              success:false,
+              error:error.message
+            })
+          }
+        );
+
       }
+
     }
 
 
-    // Final answer after tool result
+
+    messages = await this.memory.getMessages(sessionId);
+
+
+
     const finalResponse = await this.model.generate(
-      this.memory.getMessages(sessionId)
+      messages
     );
 
 
-    this.memory.addMessage(
+    await this.memory.addMessage(
       sessionId,
       finalResponse
     );
 
 
     return finalResponse.content;
+
   }
+
 }
