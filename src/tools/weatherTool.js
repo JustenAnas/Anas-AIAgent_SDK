@@ -23,11 +23,14 @@ import { z } from "zod";
         },
       }
     );
-    return {
-  city: response.data.location.name,
-  country: response.data.location.country,
-  temperature: response.data.current.temp_c,
-  condition: response.data.current.condition.text,
+   return {
+  success: true,
+  data: {
+    city: response.data.location.name,
+    country: response.data.location.country,
+    temperature: response.data.current.temp_c,
+    condition: response.data.current.condition.text,
+  },
 };
   },
   },
