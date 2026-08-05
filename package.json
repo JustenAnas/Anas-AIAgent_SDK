@@ -1,8 +1,26 @@
 {
+  "name": "anas-ai-sdk",
+  "version": "1.0.0",
+  "description": "A lightweight AI Agent SDK with custom tools, memory, sessions, streaming and model provider abstraction.",
   "type": "module",
+  "main": "src/index.js",
+  "keywords": [
+    "ai",
+    "agent",
+    "llm",
+    "sdk",
+    "openai",
+    "tools",
+    "memory",
+    "streaming"
+  ],
+  "author": "Anas Khan",
+  "license": "MIT",
+ 
   "scripts": {
     "dev": "nodemon test.js"
   },
+  
   "dependencies": {
     "axios": "^1.19.0",
     "dotenv": "^17.4.2",
